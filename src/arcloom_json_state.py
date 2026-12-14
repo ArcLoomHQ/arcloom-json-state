@@ -4,7 +4,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from arcloom.contracts import Failure, Feedback, Observation, State, Task
+from arcloom.contracts import Failure, Feedback, LinkedObservation, Observation, State, Task
 from arcloom.services import StateStore
 
 
@@ -21,7 +21,8 @@ class JsonState:
                 history.append(Feedback(entry["message"]))
             else:
                 failure = Failure(**entry["failure"]) if entry["failure"] is not None else None
-                history.append(Observation(entry["tool"], entry["result"], failure))
+                kind = LinkedObservation if "call_id" in entry else Observation
+                history.append(kind(**{**entry, "failure":failure}))
         return State(Task(**data["task"]), tuple(history))
 
     def save(self, state: State) -> None:
