@@ -2,7 +2,7 @@
 
 把单次运行的任务和工具历史写入 JSON 文件，便于检查最后一次状态快照。
 
-**Python 3.9+** · [版本 0.1.1](pyproject.toml) · [源码](src/) · [ArcLoom 内核](https://github.com/ArcLoomHQ/arcloom) · [Apache-2.0](LICENSE)
+**Python 3.9+** · [版本 0.1.2](pyproject.toml) · [源码](src/) · [ArcLoom 内核](https://github.com/ArcLoomHQ/arcloom) · [Apache-2.0](LICENSE)
 
 ## 安装
 
@@ -38,6 +38,8 @@ order
 ```
 
 ## 使用说明
+
+0.1.2 配合内核 0.1.21 保存 `State.records`。读取旧文件时记录为空，不根据处理后的观察补写执行事实。升级时保留旧快照和装配锁。旧写入器会丢弃新字段，已经迁移的运行请继续用新版读写。参见[拒绝记录与旧文件对照](tests/test_records.py)。
 
 带原生调用编号的 LinkedObservation 在写入和重开快照后仍保留对应的工具名与参数。快照含用户输入与工具数据，只存入受控本地目录。对外审阅时使用 arcloom-inspect 的 export_review，不要分享原始快照。
 

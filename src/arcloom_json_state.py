@@ -5,6 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from arcloom.contracts import Failure, Feedback, LinkedObservation, Observation, State, Task
+from arcloom.observability import ExecutionRecord
 from arcloom.services import StateStore
 
 
@@ -23,14 +24,17 @@ class JsonState:
                 failure = Failure(**entry["failure"]) if entry["failure"] is not None else None
                 kind = LinkedObservation if "call_id" in entry else Observation
                 history.append(kind(**{**entry, "failure":failure}))
-        return State(Task(**data["task"]), tuple(history))
+        records = tuple(ExecutionRecord(**{**row, "hooks": tuple(row["hooks"])})
+                        for row in data.get("records", ()))
+        return State(Task(**data["task"]), tuple(history), records)
 
     def save(self, state: State) -> None:
         history = [
             {"kind": "feedback" if isinstance(entry, Feedback) else "observation", "entry": asdict(entry)}
             for entry in state.history
         ]
-        payload = {"task": asdict(state.task), "history": history}
+        payload = {"task": asdict(state.task), "history": history,
+                   "records": [asdict(record) for record in state.records]}
         temporary = self.path.with_suffix(".tmp")
         temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         temporary.replace(self.path)
